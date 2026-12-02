@@ -1692,6 +1692,67 @@ root{
             monthNames:alias{"/LOCALE/calendar/ethiopic/monthNames"}
             quarters:alias{"/LOCALE/calendar/ethiopic/quarters"}
         }
+        frrev{
+            AmPmMarkers:alias{"/LOCALE/calendar/gregorian/AmPmMarkers"}
+            AmPmMarkersNarrow:alias{"/LOCALE/calendar/gregorian/AmPmMarkersNarrow"}
+            DateTimePatterns:alias{"/LOCALE/calendar/generic/DateTimePatterns"}
+            NoonMarker:alias{"/LOCALE/calendar/gregorian/NoonMarker"}
+            NoonMarkerNarrow:alias{"/LOCALE/calendar/gregorian/NoonMarkerNarrow"}
+            appendItems:alias{"/LOCALE/calendar/generic/appendItems"}
+            availableFormats:alias{"/LOCALE/calendar/generic/availableFormats"}
+            dayNames:alias{"/LOCALE/calendar/gregorian/dayNames"}
+            eras{
+                abbreviated{
+                    "Year",
+                }
+                narrow:alias{"/LOCALE/calendar/frrev/eras/abbreviated"}
+                wide{
+                    "French Republic",
+                }
+            }
+            intervalFormats:alias{"/LOCALE/calendar/generic/intervalFormats"}
+            monthNames{
+                format{
+                    abbreviated:alias{"/LOCALE/calendar/frrev/monthNames/format/wide"}
+                    narrow:alias{"/LOCALE/calendar/frrev/monthNames/stand-alone/narrow"}
+                    wide{
+                        "Vendémiaire",
+                        "Brumaire",
+                        "Frimaire",
+                        "Nivôse",
+                        "Pluviôse",
+                        "Ventôse",
+                        "Germinal",
+                        "Floréal",
+                        "Prairial",
+                        "Messidor",
+                        "Thermidor",
+                        "Fructidor",
+                        "Complementary Day",
+                    }
+                }
+                stand-alone{
+                    abbreviated:alias{"/LOCALE/calendar/frrev/monthNames/format/abbreviated"}
+                    narrow{
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        "13",
+                    }
+                    wide:alias{"/LOCALE/calendar/frrev/monthNames/format/wide"}
+                }
+            }
+            quarters:alias{"/LOCALE/calendar/gregorian/quarters"}
+        }
         generic{
             AmPmMarkers:alias{"/LOCALE/calendar/gregorian/AmPmMarkers"}
             AmPmMarkersNarrow:alias{"/LOCALE/calendar/gregorian/AmPmMarkersNarrow"}

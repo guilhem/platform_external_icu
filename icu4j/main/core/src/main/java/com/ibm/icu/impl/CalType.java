@@ -17,6 +17,7 @@ public enum CalType {
     DANGI("dangi"),
     ETHIOPIC("ethiopic"),
     ETHIOPIC_AMETE_ALEM("ethiopic-amete-alem"),
+    FRENCH_REPUBLICAN("frrev"),
     HEBREW("hebrew"),
     INDIAN("indian"),
     ISLAMIC("islamic"),

@@ -849,6 +849,7 @@ fr{
             dangi{"calendrier dangi"}
             ethiopic{"calendrier éthiopien"}
             ethiopic-amete-alem{"calendrier éthiopien Amete Alem"}
+            frrev{"calendrier républicain français"}
             gregorian{"calendrier grégorien"}
             hebrew{"calendrier hébraïque"}
             indian{"calendrier indien"}

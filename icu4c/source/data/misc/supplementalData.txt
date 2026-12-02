@@ -88,6 +88,18 @@ supplementalData:table(nofallback){
                 }
             }
         }
+        frrev{
+            eras{
+                0{
+                    start:intvector{
+                        1792,
+                        9,
+                        22,
+                    }
+                }
+            }
+            system{"solar"}
+        }
         gregorian{
             eras{
                 0{
