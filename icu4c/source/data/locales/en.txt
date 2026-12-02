@@ -547,6 +547,137 @@ en{
                 }
             }
         }
+        frrev{
+            DateTimePatterns{
+                "h:mm:ss a zzzz",
+                "h:mm:ss a z",
+                "h:mm:ss a",
+                "h:mm a",
+                "EEEE, MMMM d, G y",
+                "MMMM d, G y",
+                "MMM d, G y",
+                "M/d/GGGGG y",
+                "{1}, {0}",
+                "{1}, {0}",
+                "{1}, {0}",
+                "{1}, {0}",
+                "{1}, {0}",
+            }
+            availableFormats{
+                Gy{"G y"}
+                GyM{"M/G y"}
+                GyMEd{"E, M/d/G y"}
+                GyMMM{"MMM G y"}
+                GyMMMEd{"E, MMM d, G y"}
+                GyMMMd{"MMM d, G y"}
+                GyMd{"M/d/G y"}
+                y{"G y"}
+                yyyy{"G y"}
+                yyyyM{"M/G y"}
+                yyyyMEd{"E, M/d/G y"}
+                yyyyMMM{"MMM G y"}
+                yyyyMMMEd{"E, MMM d, G y"}
+                yyyyMMMM{"MMMM G y"}
+                yyyyMMMd{"MMM d, G y"}
+                yyyyMd{"M/d/G y"}
+                yyyyQQQ{"QQQ G y"}
+                yyyyQQQQ{"QQQQ G y"}
+            }
+            intervalFormats{
+                Gy{
+                    G{"G y – G y"}
+                    y{"G y – G y"}
+                }
+                GyM{
+                    G{"M/G y – M/G y"}
+                    M{"M/G y – M/G y"}
+                    y{"M/G y – M/G y"}
+                }
+                GyMEd{
+                    G{"E, M/d/G y – E, M/d/G y"}
+                    M{"E, M/d/G y – E, M/d/G y"}
+                    d{"E, M/d/G y – E, M/d/G y"}
+                    y{"E, M/d/G y – E, M/d/G y"}
+                }
+                GyMMM{
+                    G{"MMM G y – MMM G y"}
+                    M{"MMM – MMM G y"}
+                    y{"MMM G y – MMM G y"}
+                }
+                GyMMMEd{
+                    G{"E, MMM d, G y – E, MMM d, G y"}
+                    M{"E, MMM d – E, MMM d, G y"}
+                    d{"E, MMM d – E, MMM d, G y"}
+                    y{"E, MMM d, G y – E, MMM d, G y"}
+                }
+                GyMMMd{
+                    G{"MMM d, G y – MMM d, G y"}
+                    M{"MMM d – MMM d, G y"}
+                    d{"MMM d – d, G y"}
+                    y{"MMM d, G y – MMM d, G y"}
+                }
+                GyMd{
+                    G{"M/d/G y – M/d/G y"}
+                    M{"M/d/G y – M/d/G y"}
+                    d{"M/d/G y – M/d/G y"}
+                    y{"M/d/G y – M/d/G y"}
+                }
+                y{
+                    y{"G y – G y"}
+                }
+                yM{
+                    M{"M/G y – M/G y"}
+                    y{"M/G y – M/G y"}
+                }
+                yMEd{
+                    M{"E, M/d/G y – E, M/d/G y"}
+                    d{"E, M/d/G y – E, M/d/G y"}
+                    y{"E, M/d/G y – E, M/d/G y"}
+                }
+                yMMM{
+                    M{"MMM – MMM G y"}
+                    y{"MMM G y – MMM G y"}
+                }
+                yMMMEd{
+                    M{"E, MMM d – E, MMM d, G y"}
+                    d{"E, MMM d – E, MMM d, G y"}
+                    y{"E, MMM d, G y – E, MMM d, G y"}
+                }
+                yMMMM{
+                    M{"MMMM – MMMM G y"}
+                    y{"MMMM G y – MMMM G y"}
+                }
+                yMMMd{
+                    M{"MMM d – MMM d, G y"}
+                    d{"MMM d – d, G y"}
+                    y{"MMM d, G y – MMM d, G y"}
+                }
+                yMd{
+                    M{"M/d/G y – M/d/G y"}
+                    d{"M/d/G y – M/d/G y"}
+                    y{"M/d/G y – M/d/G y"}
+                }
+            }
+            monthNames{
+                stand-alone{
+                    wide{
+                        "Vendémiaire",
+                        "Brumaire",
+                        "Frimaire",
+                        "Nivôse",
+                        "Pluviôse",
+                        "Ventôse",
+                        "Germinal",
+                        "Floréal",
+                        "Prairial",
+                        "Messidor",
+                        "Thermidor",
+                        "Fructidor",
+                        "Complementary Days",
+                    }
+                }
+            }
+        }
         generic{
             DateTimePatterns{
                 "h:mm:ss a zzzz",

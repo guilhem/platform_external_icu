@@ -86,6 +86,7 @@ keyTypeData:table(nofallback){
             dangi{""}
             ethiopic{""}
             ethiopic-amete-alem{"ethioaa"}
+            frrev{""}
             gregorian{"gregory"}
             hebrew{""}
             indian{""}

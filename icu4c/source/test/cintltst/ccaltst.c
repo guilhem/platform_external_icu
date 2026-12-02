@@ -46,12 +46,17 @@ void TestGetTimeZoneOffsetFromLocal(void);
 
 void TestFWWithISO8601(void);
 
+static void TestFrenchRepublican(void);
+static void TestFrenchRepublicanRangeApis(void);
+
 void addCalTest(TestNode** root);
 
 void addCalTest(TestNode** root)
 {
 
     addTest(root, &TestCalendar, "tsformat/ccaltst/TestCalendar");
+    addTest(root, &TestFrenchRepublican, "tsformat/ccaltst/TestFrenchRepublican");
+    addTest(root, &TestFrenchRepublicanRangeApis, "tsformat/ccaltst/TestFrenchRepublicanRangeApis");
     addTest(root, &TestGetSetDateAPI, "tsformat/ccaltst/TestGetSetDateAPI");
     addTest(root, &TestFieldGetSet, "tsformat/ccaltst/TestFieldGetSet");
     addTest(root, &TestAddRollExtensive, "tsformat/ccaltst/TestAddRollExtensive");
@@ -2888,6 +2893,204 @@ TestGetIanaTimeZoneID(void) {
                     log_err("Error: IANA ID for IANA ID %s", ianaID);
                 }
         }
+    }
+}
+
+static void TestFrenchRepublican(void) {
+    static const char locale[] = "fr_FR@calendar=frrev";
+    static const struct {
+        UDate utcMidnight;
+        int32_t year, month, day;
+        const UChar* text;
+    } cases[] = {
+        { -5594227200000., 1, 0, 1, u"1 vend\u00e9miaire an 1" },     /* 1792-09-22 */
+        { -5369241600000., 8, 1, 18, u"18 brumaire an 8" },           /* 1799-11-09 */
+        { -5499619200000., 3, 12, 6, u"6 sans-culottide an 3" },      /* 1795-09-22 */
+        { 1796169600000., 235, 2, 11, u"11 frimaire an 235" },        /* 2026-12-02 */
+    };
+    UErrorCode status = U_ZERO_ERROR;
+    UCalendar* cal = ucal_open(u"UTC", -1, locale, UCAL_DEFAULT, &status);
+    UDateFormat* format = udat_open(UDAT_NONE, UDAT_LONG, locale, u"UTC", -1, NULL, 0, &status);
+    if (U_FAILURE(status)) {
+        log_data_err("French Republican calendar/format: %s\n", u_errorName(status));
+        goto done;
+    }
+    if (strcmp(ucal_getType(cal, &status), "frrev") != 0 ||
+            strcmp(ucal_getType(udat_getCalendar(format), &status), "frrev") != 0) {
+        log_err("The calendar or formatter did not select frrev\n");
+        goto done;
+    }
+    udat_setLenient(format, false);
+    ucal_setAttribute(cal, UCAL_LENIENT, 0);
+    for (int32_t i = 0; i < UPRV_LENGTHOF(cases); ++i) {
+        UChar text[80];
+        int32_t pos = 0;
+        ucal_setMillis(cal, cases[i].utcMidnight, &status);
+        if (ucal_get(cal, UCAL_YEAR, &status) != cases[i].year ||
+                ucal_get(cal, UCAL_MONTH, &status) != cases[i].month ||
+                ucal_get(cal, UCAL_DATE, &status) != cases[i].day) {
+            log_err("Incorrect French Republican date for case %d\n", i);
+        }
+        int32_t length = udat_format(format, cases[i].utcMidnight, text, UPRV_LENGTHOF(text),
+                                    NULL, &status);
+        if (U_FAILURE(status) || u_strcmp(text, cases[i].text) != 0 ||
+                udat_parse(format, text, length, &pos, &status) != cases[i].utcMidnight ||
+                pos != length || U_FAILURE(status)) {
+            log_err("French Republican format/parse case %d: %s\n", i, u_errorName(status));
+            goto done;
+        }
+    }
+    for (UDate instant = cases[0].utcMidnight; instant < 4156876800000.; instant += 86400000.) {
+        ucal_setMillis(cal, instant, &status);
+        int32_t year = ucal_get(cal, UCAL_YEAR, &status);
+        int32_t month = ucal_get(cal, UCAL_MONTH, &status);
+        int32_t day = ucal_get(cal, UCAL_DATE, &status);
+        ucal_clear(cal);
+        ucal_setDate(cal, year, month, day, &status);
+        if (ucal_getMillis(cal, &status) != instant || U_FAILURE(status)) {
+            log_err("French Republican round trip at %.0f: %s\n", instant, u_errorName(status));
+            goto done;
+        }
+    }
+    ucal_clear(cal);
+    ucal_setDate(cal, 1, 12, 6, &status);
+    ucal_getMillis(cal, &status);
+    if (status != U_ILLEGAL_ARGUMENT_ERROR) {
+        log_err("Year I has only five complementary days\n");
+    }
+done:
+    udat_close(format);
+    ucal_close(cal);
+}
+
+static void TestFrenchRepublicanRangeApis(void) {
+    static const char locale[] = "fr_FR@calendar=frrev";
+    const UDate first = -5594227200000.;  /* 1792-09-22, 1 Vendémiaire I */
+    const UDate last = 4156790400000.;    /* 2101-09-22, 6th complementary day CCCIX */
+    const UDate day = 86400000.;
+    static const struct {
+        UCalendarDateFields field;
+        int32_t difference;
+    } differences[] = {
+        {UCAL_YEAR, 308}, {UCAL_MONTH, 4016}, {UCAL_DATE, 112859},
+    };
+    UErrorCode status = U_ZERO_ERROR;
+    UCalendar* cal = ucal_open(u"UTC", -1, locale, UCAL_DEFAULT, &status);
+    if (U_FAILURE(status)) {
+        log_data_err("French Republican calendar: %s\n", u_errorName(status));
+        ucal_close(cal);
+        return;
+    }
+    ucal_setAttribute(cal, UCAL_LENIENT, 0);
+    for (int32_t i = 0; i < UPRV_LENGTHOF(differences); ++i) {
+        for (int32_t direction = -1; direction <= 1; direction += 2) {
+            status = U_ZERO_ERROR;
+            ucal_setMillis(cal, direction > 0 ? first : last, &status);
+            UDate target = direction > 0 ? last : first;
+            int32_t actual = ucal_getFieldDifference(cal, target, differences[i].field, &status);
+            if (U_FAILURE(status) || actual != direction * differences[i].difference ||
+                    (differences[i].field == UCAL_DATE && ucal_getMillis(cal, &status) != target)) {
+                log_err("French Republican difference field %d, direction %d: %d (%s)\n",
+                        differences[i].field, direction, actual, u_errorName(status));
+            }
+        }
+    }
+
+    status = U_ZERO_ERROR;
+    ucal_setMillis(cal, first, &status);
+    ucal_getFieldDifference(cal, first - day, UCAL_DATE, &status);
+    if (status != U_ILLEGAL_ARGUMENT_ERROR) {
+        log_err("French Republican difference accepted a target before the era\n");
+    }
+    status = U_ZERO_ERROR;
+    ucal_setMillis(cal, last, &status);
+    ucal_getFieldDifference(cal, last + day, UCAL_DATE, &status);
+    if (status != U_ILLEGAL_ARGUMENT_ERROR) {
+        log_err("French Republican difference accepted a target after the era\n");
+    }
+    status = U_ZERO_ERROR;
+    ucal_setMillis(cal, first, &status);
+    ucal_getFieldDifference(cal, last, UCAL_ZONE_OFFSET, &status);
+    if (status != U_ILLEGAL_ARGUMENT_ERROR) {
+        log_err("French Republican difference accepted a non-addable field\n");
+    }
+
+    ucal_setAttribute(cal, UCAL_FIRST_DAY_OF_WEEK, UCAL_MONDAY);
+    ucal_setAttribute(cal, UCAL_MINIMAL_DAYS_IN_FIRST_WEEK, 4);
+    static const struct {
+        UBool finalDay;
+        UCalendarDateFields field;
+        UCalendarLimitType type;
+        int32_t value;
+    } limits[] = {
+        {false, UCAL_WEEK_OF_YEAR, UCAL_ACTUAL_MAXIMUM, 52},
+        {false, UCAL_WEEK_OF_MONTH, UCAL_ACTUAL_MINIMUM, 0},
+        {false, UCAL_WEEK_OF_MONTH, UCAL_ACTUAL_MAXIMUM, 4},
+        {true, UCAL_WEEK_OF_MONTH, UCAL_ACTUAL_MAXIMUM, 1},
+        {true, UCAL_DAY_OF_WEEK_IN_MONTH, UCAL_ACTUAL_MAXIMUM, 1},
+    };
+    for (int32_t i = 0; i < UPRV_LENGTHOF(limits); ++i) {
+        status = U_ZERO_ERROR;
+        ucal_setMillis(cal, limits[i].finalDay ? last : first, &status);
+        int32_t limit = ucal_getLimit(cal, limits[i].field, limits[i].type, &status);
+        if (U_FAILURE(status) || limit != limits[i].value) {
+            log_err("French Republican actual limit field %d on %s day: %d (%s)\n",
+                    limits[i].field, limits[i].finalDay ? "final" : "first", limit,
+                    u_errorName(status));
+        }
+    }
+
+    status = U_ZERO_ERROR;
+    ucal_setMillis(cal, first, &status);
+    ucal_roll(cal, UCAL_YEAR, -1, &status);
+    if (ucal_get(cal, UCAL_YEAR, &status) != 309 || ucal_get(cal, UCAL_MONTH, &status) != 0 ||
+            ucal_get(cal, UCAL_DATE, &status) != 1 || U_FAILURE(status)) {
+        log_err("French Republican downward year roll: %s\n", u_errorName(status));
+    }
+    status = U_ZERO_ERROR;
+    ucal_setMillis(cal, last, &status);
+    ucal_roll(cal, UCAL_YEAR, 1, &status);
+    if (ucal_get(cal, UCAL_YEAR, &status) != 1 || ucal_get(cal, UCAL_MONTH, &status) != 12 ||
+            ucal_get(cal, UCAL_DATE, &status) != 5 || U_FAILURE(status)) {
+        log_err("French Republican upward year roll: %s\n", u_errorName(status));
+    }
+    status = U_ZERO_ERROR;
+    ucal_clear(cal);
+    ucal_setDate(cal, 3, 12, 6, &status);
+    ucal_roll(cal, UCAL_YEAR, -1, &status);
+    if (ucal_get(cal, UCAL_YEAR, &status) != 2 || ucal_get(cal, UCAL_DATE, &status) != 5 ||
+            U_FAILURE(status)) {
+        log_err("French Republican year roll did not pin the sixth complementary day: %s\n",
+                u_errorName(status));
+    }
+    status = U_ZERO_ERROR;
+    ucal_setTimeZone(cal, u"Europe/Paris", -1, &status);
+    const UDate earlierOverlap = 1792887300000.;  /* 2026-10-25 02:15 CEST */
+    for (int32_t direction = -1; direction <= 1; direction += 2) {
+        status = U_ZERO_ERROR;
+        ucal_setMillis(cal, earlierOverlap, &status);
+        ucal_roll(cal, UCAL_YEAR, direction * 309, &status);
+        if (ucal_getMillis(cal, &status) != earlierOverlap || U_FAILURE(status)) {
+            log_err("French Republican whole year cycle changed the overlap instant: %s\n",
+                    u_errorName(status));
+        }
+    }
+    ucal_close(cal);
+
+    for (int32_t commonlyUsed = 0; commonlyUsed <= 1; ++commonlyUsed) {
+        status = U_ZERO_ERROR;
+        UEnumeration* values = ucal_getKeywordValuesForLocale("calendar", "fr_FR",
+                                                              commonlyUsed, &status);
+        bool hasFrrev = false;
+        const char* value;
+        while ((value = uenum_next(values, NULL, &status)) != NULL) {
+            hasFrrev |= strcmp(value, "frrev") == 0;
+        }
+        if (U_FAILURE(status) || hasFrrev != !commonlyUsed) {
+            log_err("French Republican calendar enumeration (commonly used = %d): %s\n",
+                    commonlyUsed, u_errorName(status));
+        }
+        uenum_close(values);
     }
 }
 

@@ -30,6 +30,7 @@ package {
 cc_defaults {
     name: "libicui18n_defaults",
     defaults: ["icu4c_defaults"],
+    generated_headers: ["icu_french_republican_equinox_header"],
     srcs: [
         "*.cpp",
     ],

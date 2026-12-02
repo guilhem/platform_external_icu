@@ -398,6 +398,162 @@ fr{
                 }
             }
         }
+        frrev{
+            DateTimePatterns{
+                "HH:mm:ss zzzz",
+                "HH:mm:ss z",
+                "HH:mm:ss",
+                "HH:mm",
+                "EEEE d MMMM G y",
+                "d MMMM G y",
+                "d MMM G y",
+                "dd/MM/GGGGG y",
+                "{1} {0}",
+                "{1} {0}",
+                "{1} {0}",
+                "{1} {0}",
+                "{1} {0}",
+            }
+            availableFormats{
+                Gy{"G y"}
+                GyM{"M/G y"}
+                GyMEd{"E d/M/G y"}
+                GyMMM{"MMM G y"}
+                GyMMMEd{"E d MMM G y"}
+                GyMMMd{"d MMM G y"}
+                GyMd{"dd/MM/GGGGG y"}
+                y{"G y"}
+                yyyy{"G y"}
+                yyyyM{"MM/GGGGG y"}
+                yyyyMEd{"E dd/MM/GGGGG y"}
+                yyyyMMM{"MMM G y"}
+                yyyyMMMEd{"E d MMM G y"}
+                yyyyMMMM{"MMMM G y"}
+                yyyyMMMd{"d MMM G y"}
+                yyyyMd{"dd/MM/GGGGG y"}
+                yyyyQQQ{"QQQ G y"}
+                yyyyQQQQ{"QQQQ G y"}
+            }
+            eras{
+                abbreviated{
+                    "an",
+                }
+                wide{
+                    "République française",
+                }
+            }
+            intervalFormats{
+                Gy{
+                    G{"G y 'à' G y"}
+                    y{"G y–G y"}
+                }
+                GyM{
+                    G{"M/G y 'à' M/G y"}
+                    M{"M–M/G y"}
+                    y{"M/G y 'à' M/G y"}
+                }
+                GyMEd{
+                    G{"E d/M/G y 'à' E d/M/G y"}
+                    M{"E d/M 'à' E d/M/G y"}
+                    d{"E d 'à' E d/M/G y"}
+                    y{"E d/M/G y 'à' E d/M/G y"}
+                }
+                GyMMM{
+                    G{"MMM G y 'à' MMM G y"}
+                    M{"MMM 'à' MMM G y"}
+                    y{"MMM G y 'à' MMM G y"}
+                }
+                GyMMMEd{
+                    G{"E d MMM G y 'à' E d MMM G y"}
+                    M{"E d MMM 'à' E d MMM G y"}
+                    d{"E d 'à' E d MMM G y"}
+                    y{"E d MMM G y 'à' E d MMM G y"}
+                }
+                GyMMMd{
+                    G{"d MMM G y 'à' d MMM G y"}
+                    M{"d MMM 'à' d MMM G y"}
+                    d{"d–d MMM G y"}
+                    y{"d MMM G y 'à' d MMM G y"}
+                }
+                GyMd{
+                    G{"d/M/G y 'à' d/M/G y"}
+                    M{"d/M 'à' d/M/G y"}
+                    d{"d–d/M/G y"}
+                    y{"d/M/G y 'à' d/M/G y"}
+                }
+                y{
+                    y{"G y – G y"}
+                }
+                yM{
+                    M{"MM/G y – MM/G y"}
+                    y{"M/G y – M/G y"}
+                }
+                yMEd{
+                    M{"E dd/MM/G y – E dd/MM/G y"}
+                    d{"E dd/MM/G y – E dd/MM/G y"}
+                    y{"E dd/MM/G y – E dd/MM/G y"}
+                }
+                yMMM{
+                    M{"MMM–MMM G y"}
+                    y{"MMM G y – MMM G y"}
+                }
+                yMMMEd{
+                    M{"E d MMM – E d MMM G y"}
+                    d{"E d – E d MMM G y"}
+                    y{"E d MMM G y – E d MMM G y"}
+                }
+                yMMMM{
+                    M{"MMMM – MMMM G y"}
+                    y{"MMMM G y – MMMM G y"}
+                }
+                yMMMd{
+                    M{"d MMM – d MMM G y"}
+                    d{"d–d MMM G y"}
+                    y{"d MMM G y – d MMM G y"}
+                }
+                yMd{
+                    M{"d/M/G y – d/M/G y"}
+                    d{"d/M/G y – d/M/G y"}
+                    y{"dd/MM/G y – dd/MM/G y"}
+                }
+            }
+            monthNames{
+                format{
+                    wide{
+                        "vendémiaire",
+                        "brumaire",
+                        "frimaire",
+                        "nivôse",
+                        "pluviôse",
+                        "ventôse",
+                        "germinal",
+                        "floréal",
+                        "prairial",
+                        "messidor",
+                        "thermidor",
+                        "fructidor",
+                        "sans-culottide",
+                    }
+                }
+                stand-alone{
+                    wide{
+                        "vendémiaire",
+                        "brumaire",
+                        "frimaire",
+                        "nivôse",
+                        "pluviôse",
+                        "ventôse",
+                        "germinal",
+                        "floréal",
+                        "prairial",
+                        "messidor",
+                        "thermidor",
+                        "fructidor",
+                        "jours complémentaires",
+                    }
+                }
+            }
+        }
         generic{
             DateTimePatterns{
                 "HH:mm:ss zzzz",

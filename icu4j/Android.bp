@@ -30,6 +30,16 @@ package {
     default_applicable_licenses: ["external_icu_license"],
 }
 
+// Keep the native and Java prototypes on the same Paris equinox dates.
+genrule {
+    name: "icu_french_republican_equinox_header",
+    visibility: ["//external/icu/icu4c/source/i18n:__pkg__"],
+    srcs: ["main/core/src/main/java/com/ibm/icu/util/FrenchRepublicanCalendar.java"],
+    tool_files: ["extract-frrev-equinoxes.sh"],
+    cmd: "$(location extract-frrev-equinoxes.sh) $(in) > $(out)",
+    out: ["frrevequinoxes.h"],
+}
+
 java_defaults {
     name: "icu4j-defaults",
     host_supported: true,

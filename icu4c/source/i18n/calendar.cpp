@@ -48,6 +48,7 @@
 #include "iso8601cal.h"
 #include "chnsecal.h"
 #include "coptccal.h"
+#include "frrevcal.h"
 #include "dangical.h"
 #include "ethpccal.h"
 #include "unicode/calendar.h"
@@ -170,6 +171,7 @@ static const char * const gCalTypes[] = {
     "chinese",
     "indian",
     "coptic",
+    "frrev",
     "ethiopic",
     "ethiopic-amete-alem",
     "iso8601",
@@ -194,6 +196,7 @@ typedef enum ECalType {
     CALTYPE_CHINESE,
     CALTYPE_INDIAN,
     CALTYPE_COPTIC,
+    CALTYPE_FRENCH_REPUBLICAN,
     CALTYPE_ETHIOPIC,
     CALTYPE_ETHIOPIC_AMETE_ALEM,
     CALTYPE_ISO8601,
@@ -352,6 +355,9 @@ static Calendar *createStandardCalendar(ECalType calType, const Locale &loc, UEr
             break;
         case CALTYPE_INDIAN:
             cal.adoptInsteadAndCheckErrorCode(new IndianCalendar(loc, status), status);
+            break;
+        case CALTYPE_FRENCH_REPUBLICAN:
+            cal.adoptInsteadAndCheckErrorCode(new FrenchRepublicanCalendar(loc, status), status);
             break;
         case CALTYPE_COPTIC:
             cal.adoptInsteadAndCheckErrorCode(new CopticCalendar(loc, status), status);
@@ -2329,6 +2335,16 @@ int32_t Calendar::fieldDifference(UDate targetMs, UCalendarDateFields field, UEr
     }
     int32_t min = 0;
     double startMs = getTimeInMillis(ec);
+    auto* frrev = getDynamicClassID() == FrenchRepublicanCalendar::getStaticClassID()
+            ? static_cast<FrenchRepublicanCalendar*>(this) : nullptr;
+    auto probe = [this, frrev, startMs, field, &ec](int32_t amount) {
+        if (frrev != nullptr) {
+            return frrev->fieldDifferenceProbe(startMs, field, amount, ec);
+        }
+        setTimeInMillis(startMs, ec);
+        add(field, amount, ec);
+        return getTimeInMillis(ec);
+    };
     // Always add from the start millis.  This accommodates
     // operations like adding years from February 29, 2000 up to
     // February 29, 2004.  If 1, 1, 1, 1 is added to the year
@@ -2339,9 +2355,7 @@ int32_t Calendar::fieldDifference(UDate targetMs, UCalendarDateFields field, UEr
         int32_t max = 1;
         // Find a value that is too large
         while (U_SUCCESS(ec)) {
-            setTimeInMillis(startMs, ec);
-            add(field, max, ec);
-            double ms = getTimeInMillis(ec);
+            double ms = probe(max);
             if (ms == targetMs) {
                 return max;
             } else if (ms > targetMs) {
@@ -2365,9 +2379,7 @@ int32_t Calendar::fieldDifference(UDate targetMs, UCalendarDateFields field, UEr
         // Do a binary search
         while ((max - min) > 1 && U_SUCCESS(ec)) {
             int32_t t = min + (max - min)/2; // make sure intermediate values don't exceed INT32_MAX
-            setTimeInMillis(startMs, ec);
-            add(field, t, ec);
-            double ms = getTimeInMillis(ec);
+            double ms = probe(t);
             if (ms == targetMs) {
                 return t;
             } else if (ms > targetMs) {
@@ -2380,9 +2392,7 @@ int32_t Calendar::fieldDifference(UDate targetMs, UCalendarDateFields field, UEr
         int32_t max = -1;
         // Find a value that is too small
         while (U_SUCCESS(ec)) {
-            setTimeInMillis(startMs, ec);
-            add(field, max, ec);
-            double ms = getTimeInMillis(ec);
+            double ms = probe(max);
             if (ms == targetMs) {
                 return max;
             } else if (ms < targetMs) {
@@ -2404,9 +2414,7 @@ int32_t Calendar::fieldDifference(UDate targetMs, UCalendarDateFields field, UEr
         // Do a binary search
         while ((min - max) > 1 && U_SUCCESS(ec)) {
             int32_t t = min + (max - min)/2; // make sure intermediate values don't exceed INT32_MAX
-            setTimeInMillis(startMs, ec);
-            add(field, t, ec);
-            double ms = getTimeInMillis(ec);
+            double ms = probe(t);
             if (ms == targetMs) {
                 return t;
             } else if (ms < targetMs) {
