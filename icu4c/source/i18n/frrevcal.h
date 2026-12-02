@@ -20,6 +20,10 @@ public:
     void setTemporalMonthCode(const char* code, UErrorCode& status) override;
     int32_t getRelatedYear(UErrorCode& status) const override;
     void setRelatedYear(int32_t year) override;
+    int32_t fieldDifference(UDate target, UCalendarDateFields field, UErrorCode& status) override;
+    int32_t getActualMinimum(UCalendarDateFields field, UErrorCode& status) const override;
+    int32_t getActualMaximum(UCalendarDateFields field, UErrorCode& status) const override;
+    void roll(UCalendarDateFields field, int32_t amount, UErrorCode& status) override;
 
 protected:
     int32_t getLimit(UCalendarDateFields field, ELimitType type) const override;
@@ -31,6 +35,14 @@ protected:
     int32_t handleGetYearLength(int32_t year) const override;
     void handleComputeFields(int32_t julianDay, UErrorCode& status) override;
     DECLARE_OVERRIDE_SYSTEM_DEFAULT_CENTURY
+
+private:
+    friend class Calendar;
+    UDate fieldDifferenceProbe(UDate start, UCalendarDateFields field, int32_t amount,
+                               UErrorCode& status);
+    void setRangeError(UErrorCode& status) const;
+    int32_t firstWeekStart(int32_t periodStart) const;
+    bool* fProbeOutOfRange = nullptr;
 };
 
 U_NAMESPACE_END

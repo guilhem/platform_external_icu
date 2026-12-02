@@ -15,6 +15,7 @@ import android.icu.util.ULocale;
 import org.junit.Test;
 
 import java.text.ParseException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Date;
 
@@ -151,6 +152,52 @@ public class FrenchRepublicanTest {
             assertEquals(reached.toEpochDay() * DAY, cal.getTimeInMillis());
             assertEquals(lenient, cal.isLenient());
         }
+    }
+
+    @Test
+    public void rollYearWrapsWithinEra() {
+        Calendar cal = calendar();
+        cal.clear();
+        cal.setLenient(false);
+        cal.set(1, 3, 17, 14, 25, 36);
+        long first = cal.getTimeInMillis();
+
+        cal.roll(Calendar.YEAR, -1);
+        assertEquals(309, cal.get(Calendar.YEAR));
+        assertEquals(3, cal.get(Calendar.MONTH));
+        assertEquals(17, cal.get(Calendar.DATE));
+        assertEquals(14, cal.get(Calendar.HOUR_OF_DAY));
+
+        cal.roll(Calendar.YEAR, 1);
+        assertEquals(first, cal.getTimeInMillis());
+        cal.roll(Calendar.YEAR, -309);
+        assertEquals(first, cal.getTimeInMillis());
+        cal.roll(Calendar.YEAR, 310);
+        assertEquals(2, cal.get(Calendar.YEAR));
+    }
+
+    @Test
+    public void rollYearKeepsInstantAfterFullCycle() {
+        Calendar cal = calendar();
+        cal.setTimeZone(TimeZone.getTimeZone("Europe/Paris"));
+        long instant = Instant.parse("2026-10-25T00:15:00Z").toEpochMilli();
+        for (int amount : new int[] {309, -309}) {
+            cal.setTimeInMillis(instant);
+            cal.roll(Calendar.YEAR, amount);
+            assertEquals(instant, cal.getTimeInMillis());
+        }
+    }
+
+    @Test
+    public void rollYearPinsComplementaryDay() {
+        Calendar cal = calendar();
+        cal.clear();
+        cal.setLenient(false);
+        cal.set(309, 12, 6);
+        cal.roll(Calendar.YEAR, 1);
+        assertEquals(1, cal.get(Calendar.YEAR));
+        assertEquals(12, cal.get(Calendar.MONTH));
+        assertEquals(5, cal.get(Calendar.DATE));
     }
 
     @Test

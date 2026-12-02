@@ -7,6 +7,9 @@
 #include "gregoimp.h"
 #include "umutex.h"
 
+#include <algorithm>
+#include <limits>
+
 U_NAMESPACE_BEGIN
 namespace {
 
@@ -65,7 +68,7 @@ int64_t FrenchRepublicanCalendar::handleComputeMonthStart(int32_t year, int32_t 
     int64_t normalizedYear = static_cast<int64_t>(year)
             + ClockMath::floorDivide(month, 13, &monthInYear);
     if (normalizedYear < 0 || normalizedYear >= UPRV_LENGTHOF(kSeptemberDay)) {
-        status = U_ILLEGAL_ARGUMENT_ERROR;
+        setRangeError(status);
         return 0;
     }
     return yearStart(static_cast<int32_t>(normalizedYear)) + 30 * monthInYear - 1;
@@ -82,14 +85,14 @@ int32_t FrenchRepublicanCalendar::handleComputeJulianDay(UCalendarDateFields fie
                                                         UErrorCode& status) {
     int32_t julianDay = Calendar::handleComputeJulianDay(field, status);
     if (U_SUCCESS(status) && !supportedDay(julianDay)) {
-        status = U_ILLEGAL_ARGUMENT_ERROR;
+        setRangeError(status);
     }
     return julianDay;
 }
 
 void FrenchRepublicanCalendar::handleComputeFields(int32_t julianDay, UErrorCode& status) {
     if (!supportedDay(julianDay)) {
-        status = U_ILLEGAL_ARGUMENT_ERROR;
+        setRangeError(status);
         return;
     }
     int32_t year = getGregorianYear() - kYearOffset;
@@ -104,6 +107,113 @@ void FrenchRepublicanCalendar::handleComputeFields(int32_t julianDay, UErrorCode
     internalSet(UCAL_ORDINAL_MONTH, dayOfYear / 30);
     internalSet(UCAL_DATE, dayOfYear % 30 + 1);
     internalSet(UCAL_DAY_OF_YEAR, dayOfYear + 1);
+}
+
+void FrenchRepublicanCalendar::setRangeError(UErrorCode& status) const {
+    if (U_SUCCESS(status)) {
+        if (fProbeOutOfRange != nullptr) {
+            *fProbeOutOfRange = true;
+        }
+        status = U_ILLEGAL_ARGUMENT_ERROR;
+    }
+}
+
+int32_t FrenchRepublicanCalendar::fieldDifference(UDate target, UCalendarDateFields field,
+                                                   UErrorCode& status) {
+    get(UCAL_JULIAN_DAY, status);
+    if (U_FAILURE(status)) {
+        return 0;
+    }
+    FrenchRepublicanCalendar targetCalendar(*this);
+    targetCalendar.setTimeInMillis(target, status);
+    targetCalendar.get(UCAL_JULIAN_DAY, status);
+    return Calendar::fieldDifference(target, field, status);
+}
+
+UDate FrenchRepublicanCalendar::fieldDifferenceProbe(UDate start, UCalendarDateFields field,
+                                                      int32_t amount, UErrorCode& status) {
+    bool outside = false;
+    fProbeOutOfRange = &outside;
+    const bool lenient = isLenient();
+    UErrorCode probeStatus = status;
+    setTimeInMillis(start, probeStatus);
+    add(field, amount, probeStatus);
+    get(UCAL_JULIAN_DAY, probeStatus);
+    const UDate result = getTimeInMillis(probeStatus);
+    setLenient(lenient);
+    fProbeOutOfRange = nullptr;
+
+    // An ephemeris boundary bounds the search. Other calculation errors still propagate.
+    if (outside) {
+        const UDate infinity = std::numeric_limits<UDate>::infinity();
+        return amount > 0 ? infinity : -infinity;
+    }
+    status = probeStatus;
+    return result;
+}
+
+int32_t FrenchRepublicanCalendar::firstWeekStart(int32_t periodStart) const {
+    const int32_t preceding = (julianDayToDayOfWeek(periodStart) - getFirstDayOfWeek() + 7) % 7;
+    return periodStart - preceding + (7 - preceding < getMinimalDaysInFirstWeek() ? 7 : 0);
+}
+
+int32_t FrenchRepublicanCalendar::getActualMinimum(UCalendarDateFields field,
+                                                     UErrorCode& status) const {
+    if (field != UCAL_WEEK_OF_MONTH) {
+        return Calendar::getActualMinimum(field, status);
+    }
+    const int32_t monthStart = get(UCAL_JULIAN_DAY, status) - get(UCAL_DATE, status) + 1;
+    return U_SUCCESS(status) && monthStart >= firstWeekStart(monthStart) ? 1 : 0;
+}
+
+int32_t FrenchRepublicanCalendar::getActualMaximum(UCalendarDateFields field,
+                                                     UErrorCode& status) const {
+    if (field == UCAL_WEEK_OF_YEAR) {
+        const int32_t year = get(UCAL_YEAR_WOY, status);
+        if (U_FAILURE(status)) {
+            return 0;
+        }
+        return (firstWeekStart(yearStart(year + 1)) - firstWeekStart(yearStart(year))) / 7;
+    }
+    if (field == UCAL_WEEK_OF_MONTH || field == UCAL_DAY_OF_WEEK_IN_MONTH) {
+        const int32_t year = get(UCAL_EXTENDED_YEAR, status);
+        const int32_t month = get(UCAL_MONTH, status);
+        if (U_FAILURE(status)) {
+            return 0;
+        }
+        const int32_t length = handleGetMonthLength(year, month, status);
+        if (field == UCAL_DAY_OF_WEEK_IN_MONTH) {
+            return U_SUCCESS(status) ? (length + 6) / 7 : 0;
+        }
+        const int32_t monthStart = get(UCAL_JULIAN_DAY, status) - get(UCAL_DATE, status) + 1;
+        return U_SUCCESS(status)
+                ? ClockMath::floorDivide(monthStart + length - 1 - firstWeekStart(monthStart), 7) + 1
+                : 0;
+    }
+    return Calendar::getActualMaximum(field, status);
+}
+
+void FrenchRepublicanCalendar::roll(UCalendarDateFields field, int32_t amount, UErrorCode& status) {
+    if (field != UCAL_YEAR) {
+        Calendar::roll(field, amount, status);
+        return;
+    }
+    const int32_t change = amount % kLastYear;
+    if (U_FAILURE(status) || change == 0) {
+        return;
+    }
+    const int32_t year = get(UCAL_YEAR, status);
+    const int32_t month = get(UCAL_MONTH, status);
+    const int32_t day = get(UCAL_DATE, status);
+    if (U_FAILURE(status)) {
+        return;
+    }
+    const int32_t wrappedYear = (year - 1 + change + kLastYear) % kLastYear + 1;
+    const int32_t monthLength = handleGetMonthLength(wrappedYear, month, status);
+    if (U_SUCCESS(status)) {
+        set(UCAL_YEAR, wrappedYear);
+        set(UCAL_DATE, std::min(day, monthLength));
+    }
 }
 
 int32_t FrenchRepublicanCalendar::getLimit(UCalendarDateFields field, ELimitType type) const {
