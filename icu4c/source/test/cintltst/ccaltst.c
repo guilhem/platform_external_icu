@@ -46,12 +46,15 @@ void TestGetTimeZoneOffsetFromLocal(void);
 
 void TestFWWithISO8601(void);
 
+static void TestFrenchRepublican(void);
+
 void addCalTest(TestNode** root);
 
 void addCalTest(TestNode** root)
 {
 
     addTest(root, &TestCalendar, "tsformat/ccaltst/TestCalendar");
+    addTest(root, &TestFrenchRepublican, "tsformat/ccaltst/TestFrenchRepublican");
     addTest(root, &TestGetSetDateAPI, "tsformat/ccaltst/TestGetSetDateAPI");
     addTest(root, &TestFieldGetSet, "tsformat/ccaltst/TestFieldGetSet");
     addTest(root, &TestAddRollExtensive, "tsformat/ccaltst/TestAddRollExtensive");
@@ -2889,6 +2892,73 @@ TestGetIanaTimeZoneID(void) {
                 }
         }
     }
+}
+
+static void TestFrenchRepublican(void) {
+    static const char locale[] = "fr_FR@calendar=frrev";
+    static const struct {
+        UDate utcMidnight;
+        int32_t year, month, day;
+        const UChar* text;
+    } cases[] = {
+        { -5594227200000., 1, 0, 1, u"1 vend\u00e9miaire an 1" },     /* 1792-09-22 */
+        { -5369241600000., 8, 1, 18, u"18 brumaire an 8" },           /* 1799-11-09 */
+        { -5499619200000., 3, 12, 6, u"6 sans-culottide an 3" },      /* 1795-09-22 */
+        { 1796169600000., 235, 2, 11, u"11 frimaire an 235" },        /* 2026-12-02 */
+    };
+    UErrorCode status = U_ZERO_ERROR;
+    UCalendar* cal = ucal_open(u"UTC", -1, locale, UCAL_DEFAULT, &status);
+    UDateFormat* format = udat_open(UDAT_NONE, UDAT_LONG, locale, u"UTC", -1, NULL, 0, &status);
+    if (U_FAILURE(status)) {
+        log_data_err("French Republican calendar/format: %s\n", u_errorName(status));
+        goto done;
+    }
+    if (strcmp(ucal_getType(cal, &status), "frrev") != 0 ||
+            strcmp(ucal_getType(udat_getCalendar(format), &status), "frrev") != 0) {
+        log_err("The calendar or formatter did not select frrev\n");
+        goto done;
+    }
+    udat_setLenient(format, false);
+    ucal_setAttribute(cal, UCAL_LENIENT, 0);
+    for (int32_t i = 0; i < UPRV_LENGTHOF(cases); ++i) {
+        UChar text[80];
+        int32_t pos = 0;
+        ucal_setMillis(cal, cases[i].utcMidnight, &status);
+        if (ucal_get(cal, UCAL_YEAR, &status) != cases[i].year ||
+                ucal_get(cal, UCAL_MONTH, &status) != cases[i].month ||
+                ucal_get(cal, UCAL_DATE, &status) != cases[i].day) {
+            log_err("Incorrect French Republican date for case %d\n", i);
+        }
+        int32_t length = udat_format(format, cases[i].utcMidnight, text, UPRV_LENGTHOF(text),
+                                    NULL, &status);
+        if (U_FAILURE(status) || u_strcmp(text, cases[i].text) != 0 ||
+                udat_parse(format, text, length, &pos, &status) != cases[i].utcMidnight ||
+                pos != length || U_FAILURE(status)) {
+            log_err("French Republican format/parse case %d: %s\n", i, u_errorName(status));
+            goto done;
+        }
+    }
+    for (UDate instant = cases[0].utcMidnight; instant < 4156876800000.; instant += 86400000.) {
+        ucal_setMillis(cal, instant, &status);
+        int32_t year = ucal_get(cal, UCAL_YEAR, &status);
+        int32_t month = ucal_get(cal, UCAL_MONTH, &status);
+        int32_t day = ucal_get(cal, UCAL_DATE, &status);
+        ucal_clear(cal);
+        ucal_setDate(cal, year, month, day, &status);
+        if (ucal_getMillis(cal, &status) != instant || U_FAILURE(status)) {
+            log_err("French Republican round trip at %.0f: %s\n", instant, u_errorName(status));
+            goto done;
+        }
+    }
+    ucal_clear(cal);
+    ucal_setDate(cal, 1, 12, 6, &status);
+    ucal_getMillis(cal, &status);
+    if (status != U_ILLEGAL_ARGUMENT_ERROR) {
+        log_err("Year I has only five complementary days\n");
+    }
+done:
+    udat_close(format);
+    ucal_close(cal);
 }
 
 #endif /* #if !UCONFIG_NO_FORMATTING */

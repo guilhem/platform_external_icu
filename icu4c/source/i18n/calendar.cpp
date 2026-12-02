@@ -48,6 +48,7 @@
 #include "iso8601cal.h"
 #include "chnsecal.h"
 #include "coptccal.h"
+#include "frrevcal.h"
 #include "dangical.h"
 #include "ethpccal.h"
 #include "unicode/calendar.h"
@@ -170,6 +171,7 @@ static const char * const gCalTypes[] = {
     "chinese",
     "indian",
     "coptic",
+    "frrev",
     "ethiopic",
     "ethiopic-amete-alem",
     "iso8601",
@@ -194,6 +196,7 @@ typedef enum ECalType {
     CALTYPE_CHINESE,
     CALTYPE_INDIAN,
     CALTYPE_COPTIC,
+    CALTYPE_FRENCH_REPUBLICAN,
     CALTYPE_ETHIOPIC,
     CALTYPE_ETHIOPIC_AMETE_ALEM,
     CALTYPE_ISO8601,
@@ -352,6 +355,9 @@ static Calendar *createStandardCalendar(ECalType calType, const Locale &loc, UEr
             break;
         case CALTYPE_INDIAN:
             cal.adoptInsteadAndCheckErrorCode(new IndianCalendar(loc, status), status);
+            break;
+        case CALTYPE_FRENCH_REPUBLICAN:
+            cal.adoptInsteadAndCheckErrorCode(new FrenchRepublicanCalendar(loc, status), status);
             break;
         case CALTYPE_COPTIC:
             cal.adoptInsteadAndCheckErrorCode(new CopticCalendar(loc, status), status);

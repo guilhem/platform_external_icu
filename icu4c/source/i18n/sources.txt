@@ -70,6 +70,7 @@ erarules.cpp
 esctrn.cpp
 ethpccal.cpp
 fmtable.cpp
+frrevcal.cpp
 fmtable_cnv.cpp
 format.cpp
 formatted_string_builder.cpp
